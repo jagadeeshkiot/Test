@@ -1,0 +1,197 @@
+const API = "http://localhost:8080/students";
+
+function loadStudents() {
+
+fetch(API)
+.then(res => res.json())
+.then(data => {
+
+let rows = "";
+
+data.forEach(s => {
+
+rows += `
+<tr>
+<td>${s.id}</td>
+<td>${s.name}</td>
+
+<td>
+<button class="btn btn-info btn-sm"
+onclick="viewStudent(${s.id})">
+View
+</button>
+
+<button class="btn btn-warning btn-sm"
+onclick="editStudent(${s.id})">
+Edit
+</button>
+
+<button class="btn btn-danger btn-sm"
+onclick="deleteStudent(${s.id})">
+Delete
+</button>
+</td>
+
+</tr>
+`;
+
+});
+
+document.getElementById("studentTable").innerHTML = rows;
+
+});
+
+}
+
+
+
+function validateAndSave(){
+
+let name=document.getElementById("name").value;
+let mobile=document.getElementById("mobile").value;
+let email=document.getElementById("email").value;
+
+if(name==""){
+alert("Enter name");
+return;
+}
+
+if(mobile.length!=10){
+alert("Mobile must be 10 digits");
+return;
+}
+
+if(email==""){
+alert("Enter email");
+return;
+}
+
+saveOrUpdate();
+
+}
+
+
+
+function getFormData(){
+
+return {
+
+name: document.getElementById("name").value,
+mobile: document.getElementById("mobile").value,
+gender: document.querySelector('input[name="gender"]:checked')?.value,
+email: document.getElementById("email").value,
+address: document.getElementById("address").value,
+dob: document.getElementById("dob").value,
+studentClass: document.getElementById("studentClass").value,
+fatherName: document.getElementById("fatherName").value,
+motherName: document.getElementById("motherName").value
+
+};
+
+}
+
+
+
+function saveOrUpdate(){
+
+let id=document.getElementById("studentId").value;
+let student=getFormData();
+
+if(id==""){
+
+fetch(API,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify(student)
+})
+.then(()=>{
+loadStudents();
+clearForm();
+});
+
+}
+else{
+
+fetch(API+"/"+id,{
+method:"PUT",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify(student)
+})
+.then(()=>{
+loadStudents();
+clearForm();
+});
+
+}
+
+}
+
+
+
+function editStudent(id){
+
+fetch(API+"/"+id)
+.then(res=>res.json())
+.then(s=>{
+
+document.getElementById("studentId").value=s.id;
+document.getElementById("name").value=s.name;
+document.getElementById("mobile").value=s.mobile;
+document.getElementById("email").value=s.email;
+document.getElementById("address").value=s.address;
+document.getElementById("dob").value=s.dob;
+document.getElementById("studentClass").value=s.studentClass;
+document.getElementById("fatherName").value=s.fatherName;
+document.getElementById("motherName").value=s.motherName;
+
+document.querySelector(
+'input[value="'+s.gender+'"]'
+).checked=true;
+
+});
+
+}
+
+
+
+function viewStudent(id){
+
+fetch(API+"/"+id)
+.then(res=>res.json())
+.then(s=>{
+
+alert(
+"ID: "+s.id+
+"\nName: "+s.name+
+"\nMobile: "+s.mobile+
+"\nClass: "+s.studentClass
+);
+
+});
+
+}
+
+
+
+function deleteStudent(id){
+
+fetch(API+"/"+id,{
+method:"DELETE"
+})
+.then(()=>{
+loadStudents();
+});
+
+}
+
+
+
+function clearForm(){
+
+document.getElementById("studentId").value="";
+document.getElementById("studentForm").reset();
+
+}
+
+
+loadStudents();
